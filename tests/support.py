@@ -12,4 +12,4 @@ class BusinessCase(unittest.TestCase):
         self.path = Path(self.directory) / "test.sqlite3"
         self.conn = self.enterContext(transaction(self.path))
         seed(self.conn)
-        self.payload = samples()[self.kind]
+        self.payload = samples().get(self.kind, {})

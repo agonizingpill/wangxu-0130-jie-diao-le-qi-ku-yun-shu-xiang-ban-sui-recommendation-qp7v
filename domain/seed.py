@@ -2,8 +2,7 @@
 import json
 from pathlib import Path
 
-from domain import tours, instruments, cases, preferences, recommendations
-from runtime.errors import BusinessError
+from domain import tours, instruments, cases, preferences, recommendations, shifts
 
 DATA = Path(__file__).resolve().parents[1] / "fixtures" / "desk.json"
 MODULES = {
@@ -25,7 +24,14 @@ def seed(conn):
         record = source[key]
         if module.current(conn, record["ref"]) is None:
             module.apply(conn, record, "operator")
-    return {"examples": len(source), "desk": 'rec-7'}
+    shift_spec = source.get("shifts") or source.get("shift")
+    shift_result = shifts.seed_fixture(conn, shift_spec) if shift_spec else None
+    return {
+        "examples": len(MODULES),
+        "desk": 'rec-7',
+        "shift": shift_result["shift"] if shift_result else None,
+        "shift_allowance": shift_result["allowance"] if shift_result else None,
+    }
 
 
 def demo(conn):
@@ -37,4 +43,11 @@ def demo(conn):
     reference = source['tours']["ref"]
     stop = tours.withdraw(conn, {"ref": reference, "expected_revision": 1, "reason": "source change"}, "admin")
     now = recommendations.inspect(conn, {"ref": target}, "viewer")
-    return {"result": clean, "dirty": dirty, "source_revision": stop, "current_view": now}
+    shift_story = shifts.story_replay(conn, source.get("shifts") or source.get("shift"))
+    return {
+        "result": clean,
+        "dirty": dirty,
+        "source_revision": stop,
+        "current_view": now,
+        "shift_story": shift_story,
+    }

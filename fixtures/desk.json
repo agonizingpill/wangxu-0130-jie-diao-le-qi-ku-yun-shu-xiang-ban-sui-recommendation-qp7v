@@ -32,5 +32,49 @@
     "approved": true,
     "preferences": "pref-7",
     "cases": "case-7"
+  },
+  "shifts": {
+    "ref": "shift-7",
+    "allowance": 120,
+    "solo_trials": [
+      {"person": "岑号", "score": 9},
+      {"person": "林栖", "score": 8},
+      {"person": "沈声", "score": 7},
+      {"person": "苏弦", "score": 10},
+      {"person": "陆管", "score": 6},
+      {"person": "江鼓", "score": 5}
+    ],
+    "handovers": [
+      {"slip": "slip-7-1", "mover": "周卸", "carrier": "卫阶"},
+      {"slip": "slip-7-2", "mover": "吴扛", "carrier": "蒋梯"},
+      {"slip": "slip-7-3", "mover": "郑沉", "carrier": "沈楼"},
+      {"slip": "slip-7-4", "mover": "冯坠", "carrier": "韩脊"},
+      {"slip": "slip-7-5", "mover": "陈竭", "carrier": "杨背"},
+      {"slip": "slip-7-6", "mover": "褚重", "carrier": "朱负"}
+    ],
+    "blank_slips": 2,
+    "late_trial": {"person": "秦迟", "score": 8}
+  },
+  "shift": {
+    "ref": "shift-7",
+    "allowance": 120,
+    "solo_trials": [
+      {"person": "岑号", "score": 9},
+      {"person": "林栖", "score": 8},
+      {"person": "沈声", "score": 7},
+      {"person": "苏弦", "score": 10},
+      {"person": "陆管", "score": 6},
+      {"person": "江鼓", "score": 5}
+    ],
+    "handovers": [
+      {"slip": "slip-7-1", "mover": "周卸", "carrier": "卫阶"},
+      {"slip": "slip-7-2", "mover": "吴扛", "carrier": "蒋梯"},
+      {"slip": "slip-7-3", "mover": "郑沉", "carrier": "沈楼"},
+      {"slip": "slip-7-4", "mover": "冯坠", "carrier": "韩脊"},
+      {"slip": "slip-7-5", "mover": "陈竭", "carrier": "杨背"},
+      {"slip": "slip-7-6", "mover": "褚重", "carrier": "朱负"}
+    ],
+    "blank_slips": 2,
+    "late_trial": {"person": "秦迟", "score": 8}
   }
 }

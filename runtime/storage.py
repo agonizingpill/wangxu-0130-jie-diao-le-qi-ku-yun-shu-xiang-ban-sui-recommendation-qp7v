@@ -1,5 +1,6 @@
 """Open the small SQLite store and apply local migrations atomically."""
 from contextlib import contextmanager
+from functools import lru_cache
 import os
 from pathlib import Path
 import sqlite3
@@ -26,20 +27,40 @@ def statements(path):
         raise RuntimeError(f"Incomplete SQL in {path.name}")
 
 
+@lru_cache(maxsize=1)
+def runtime_statements():
+    """Runtime schema statements are static for the lifetime of the process."""
+    return tuple(statements(BASE / "runtime" / "schema.sql"))
+
+
+@lru_cache(maxsize=1)
+def migration_paths():
+    """Migration files are fixed at process start; avoid a mount round-trip per connection."""
+    return tuple(sorted((DOMAIN / "migrations").glob("*.sql")))
+
+
 def initialize(conn):
-    schema = DOMAIN / "schema.sql"
-    migrations = sorted((DOMAIN / "migrations").glob("*.sql"))
+    migrations = migration_paths()
     known = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='service_metadata'"
     ).fetchone()
-    if known and not migrations and conn.execute(
-        "SELECT 1 FROM service_metadata WHERE name='schema:domain'"
-    ).fetchone():
-        return
+    # Fast path: every migration is already recorded and the runtime event table
+    # exists. The runtime schema is idempotent and is created in the same
+    # transaction as the migrations, so recorded migrations imply it is present.
+    if known:
+        applied = {
+            row[0] for row in conn.execute("SELECT name FROM service_metadata")
+        }
+        expected = {f"schema:{path.name}" for path in migrations}
+        if expected.issubset(applied) and conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='service_events'"
+        ).fetchone():
+            return
     conn.execute("BEGIN IMMEDIATE")
     try:
-        for sql in statements(BASE / "runtime" / "schema.sql"):
+        for sql in runtime_statements():
             conn.execute(sql)
+        schema = DOMAIN / "schema.sql"
         for key, path in [("schema:domain", schema), *((f"schema:{p.name}", p) for p in migrations)]:
             if not path.is_file() or conn.execute(
                 "SELECT 1 FROM service_metadata WHERE name=?", (key,),

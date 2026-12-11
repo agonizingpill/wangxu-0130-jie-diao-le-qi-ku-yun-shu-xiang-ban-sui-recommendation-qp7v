@@ -11,6 +11,12 @@
 | 运输箱 | `case` | instrument_key, shell, capacity | rank, score |
 | 乐手偏好 | `preference` | case_key, performer, ease | rank, score |
 | 装箱推荐 | `recommendation` | preference_key, case_key, approved | rank, score |
+| 试搬登记 | `register-trial` | shift, person, score(0-10) | shift, person, score, solo |
+| 交接单 | `register-handover` | shift, mover, carrier, blank | slip_ref, handover_signed |
+| 结班津贴 | `settle-shift` | shift, optional ratio/split | allowance(120), payouts, amounts |
+| 查班津贴 | `inspect-shift` / `shift-allowance` | shift（班号） | 冻结金额、每人金额、实时计数 |
+
+试搬班津贴的完整业务口径（半数门槛、空白单不计人、120 元两边分账、晚到记录不改已发钱、原班号重试幂等、4ms 查询）见 [docs/shift-allowance.md](docs/shift-allowance.md)。`python3 -m app demo` 的 `shift_story` 会重放 12 人试箱、6 人交接、晚到第 13 人且重试不重复发钱的全过程。
 
 首次启动需要 Python 3.11.2，无需安装依赖。数据库默认写到 `data/service.sqlite3`。
 
